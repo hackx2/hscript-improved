@@ -1551,7 +1551,7 @@ class Interp {
 					return arr[index];
 				}
 			case ENew(cl, params, _):
-				var a:Array<Dynamic> = (params.length > 0) ? makeArgs(params) : [];
+				var a:Array<Dynamic> = (params.length > 0) ? makeArgs(params) : _EMPTY_ARGS;
 				return cnew(cl, a);
 			case EThrow(e):
 				throw expr(e);
@@ -2137,7 +2137,10 @@ class Interp {
 			if (totalArgs == 0)
 				return null;
 
-			return UnsafeReflect.callMethodUnsafe(cls, field, [o].concat(args));
+			final _callargs = [o];
+			#if cpp untyped __cpp__('{0}->reserve({1}->length + 1)', _callargs, args); #end
+			for(i in 0...args.length) args.push(args[i]);
+			return UnsafeReflect.callMethodUnsafe(cls, field, _callargs);
 		}
 
 		if(fn != null) usingHandler.registerEntry(name, fn, fields);
@@ -2161,7 +2164,10 @@ class Interp {
 			if (totalArgs == 0)
 				return null;
 			 */
-			return UnsafeReflect.callMethodUnsafe(null, field, [o].concat(args));
+			final _callargs = [o];
+			#if cpp untyped __cpp__('{0}->reserve({1}->length + 1)', _callargs, args); #end
+			for(i in 0...args.length) args.push(args[i]);
+			return UnsafeReflect.callMethodUnsafe(null, field, _callargs);
 		}
 
 		usingHandler.registerEntry(name, fn, fields);
